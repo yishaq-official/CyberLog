@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { BrandMark, CloseIcon, MenuIcon, SearchIcon } from './Icons'
 
 interface NavbarProps {
@@ -53,6 +54,10 @@ export function Navbar({ onOpenSearch }: NavbarProps) {
             <span className="kbd">⌘K</span>
           </button>
 
+          <Link to="/login" className="btn btn-ghost btn-sm nav-login-btn">
+            Login
+          </Link>
+
           <a href="#subscribe" className="btn btn-primary btn-sm">
             Subscribe
           </a>
@@ -81,14 +86,22 @@ export function Navbar({ onOpenSearch }: NavbarProps) {
               {item.label}
             </a>
           ))}
-          <a
-            href="#subscribe"
-            className="btn btn-primary btn-sm"
-            style={{ marginTop: '10px', width: 'fit-content' }}
-            onClick={() => setMenuOpen(false)}
-          >
-            Subscribe to Brief
-          </a>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '10px' }}>
+            <Link
+              to="/login"
+              className="btn btn-ghost btn-sm"
+              onClick={() => setMenuOpen(false)}
+            >
+              Operator Login
+            </Link>
+            <a
+              href="#subscribe"
+              className="btn btn-primary btn-sm"
+              onClick={() => setMenuOpen(false)}
+            >
+              Subscribe to Brief
+            </a>
+          </div>
         </nav>
       )}
     </header>

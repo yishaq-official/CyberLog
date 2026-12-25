@@ -235,3 +235,132 @@ export function TerminalIcon({ size = 16, className }: IconProps) {
     </svg>
   )
 }
+
+export function ArrowLeftIcon({ size = 16, className }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="square"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M19 12H5" />
+      <path d="M11 6L5 12L11 18" />
+    </svg>
+  )
+}
+
+export function MailIcon({ size = 16, className }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect x="3" y="5" width="18" height="14" />
+      <path d="M3 7L12 13L21 7" />
+    </svg>
+  )
+}
+
+export function LockIcon({ size = 16, className }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect x="4" y="11" width="16" height="10" />
+      <path d="M8 11V7C8 4.79 9.79 3 12 3C14.21 3 16 4.79 16 7V11" />
+      <circle cx="12" cy="16" r="1.2" fill="currentColor" />
+    </svg>
+  )
+}
+
+export function EyeIcon({ size = 16, className }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M2 12C4.5 7.5 8 5.5 12 5.5C16 5.5 19.5 7.5 22 12C19.5 16.5 16 18.5 12 18.5C8 18.5 4.5 16.5 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  )
+}
+
+export function EyeOffIcon({ size = 16, className }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M3 3L21 21" />
+      <path d="M10.6 5.6C11.06 5.53 11.53 5.5 12 5.5C16 5.5 19.5 7.5 22 12C21.1 13.6 20 14.95 18.7 15.95" />
+      <path d="M6.4 6.6C4.7 7.8 3.2 9.6 2 12C4.5 16.5 8 18.5 12 18.5C13.8 18.5 15.4 18.05 16.9 17.2" />
+      <path d="M9.9 9.9C9.35 10.45 9 11.18 9 12C9 13.66 10.34 15 12 15C12.82 15 13.55 14.65 14.1 14.1" />
+    </svg>
+  )
+}
+
+export function KeyIcon({ size = 16, className }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="8" cy="14" r="4" />
+      <path d="M11 11L20 2" />
+      <path d="M17 5L20 8" />
+      <path d="M14.5 7.5L17 10" />
+    </svg>
+  )
+}
+
+export function GithubIcon({ size = 16, className }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M12 2C6.48 2 2 6.58 2 12.23C2 16.75 4.87 20.58 8.84 21.93C9.34 22.02 9.52 21.71 9.52 21.44C9.52 21.2 9.51 20.56 9.51 19.72C6.73 20.34 6.14 18.35 6.14 18.35C5.68 17.16 5.03 16.84 5.03 16.84C4.12 16.21 5.1 16.22 5.1 16.22C6.1 16.29 6.63 17.28 6.63 17.28C7.52 18.84 8.97 18.39 9.54 18.13C9.63 17.47 9.89 17.02 10.17 16.76C7.95 16.5 5.62 15.62 5.62 11.71C5.62 10.59 6.01 9.68 6.65 8.97C6.55 8.71 6.2 7.67 6.75 6.27C6.75 6.27 7.59 5.99 9.5 7.31C10.3 7.08 11.15 6.97 12 6.96C12.85 6.97 13.7 7.08 14.5 7.31C16.41 5.99 17.25 6.27 17.25 6.27C17.8 7.67 17.45 8.71 17.35 8.97C17.99 9.68 18.38 10.59 18.38 11.71C18.38 15.63 16.05 16.5 13.82 16.75C14.18 17.07 14.5 17.7 14.5 18.66C14.5 20.04 14.49 21.15 14.49 21.44C14.49 21.71 14.67 22.03 15.18 21.93C19.14 20.58 22 16.75 22 12.23C22 6.58 17.52 2 12 2Z" />
+    </svg>
+  )
+}
