@@ -3,8 +3,10 @@ import { AuthGuard } from './components/AuthGuard'
 import { AuthProvider } from './lib/auth'
 import { AuthorProfilePage } from './pages/AuthorProfilePage'
 import { DashboardPage } from './pages/DashboardPage'
+import { EditorPage } from './pages/EditorPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
+import { PostDetailPage } from './pages/PostDetailPage'
 import { RegisterPage } from './pages/RegisterPage'
 import './styles/components.css'
 
@@ -17,6 +19,23 @@ export function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/authors/:handle" element={<AuthorProfilePage />} />
+          <Route path="/posts/:slug" element={<PostDetailPage />} />
+          <Route
+            path="/write"
+            element={
+              <AuthGuard>
+                <EditorPage />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/write/:id"
+            element={
+              <AuthGuard>
+                <EditorPage />
+              </AuthGuard>
+            }
+          />
           <Route
             path="/dashboard"
             element={

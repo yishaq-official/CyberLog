@@ -60,6 +60,9 @@ export function Navbar({ onOpenSearch }: NavbarProps) {
 
           {user ? (
             <div className="nav-user-group">
+              <Link to="/write" className="btn btn-primary btn-sm">
+                Write
+              </Link>
               <Link
                 to="/dashboard"
                 className="nav-user-chip"
@@ -128,8 +131,15 @@ export function Navbar({ onOpenSearch }: NavbarProps) {
             {user ? (
               <>
                 <Link
-                  to="/dashboard"
+                  to="/write"
                   className="btn btn-primary btn-sm"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Write New
+                </Link>
+                <Link
+                  to="/dashboard"
+                  className="btn btn-ghost btn-sm"
                   onClick={() => setMenuOpen(false)}
                 >
                   Dashboard

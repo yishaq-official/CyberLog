@@ -3,6 +3,11 @@ import { Link } from 'react-router-dom'
 import { api, getApiErrorMessage } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import {
+  formatContentType,
+  type ContentItem,
+  type ContentStatus,
+} from '../types/content'
+import {
   ArrowLeftIcon,
   ArrowRightIcon,
   BrandMark,
@@ -39,6 +44,39 @@ export function DashboardPage() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [verifyMessage, setVerifyMessage] = useState('')
+  const [myItems, setMyItems] = useState<ContentItem[]>([])
+  const [statusFilter, setStatusFilter] = useState<'all' | ContentStatus>('all')
+  const [itemsError, setItemsError] = useState('')
+
+  useEffect(() => {
+    let active = true
+    api
+      .get<{ items: ContentItem[] }>('/api/v1/me/content')
+      .then((res) => {
+        if (active) setMyItems(res.data.items)
+      })
+      .catch((err) => {
+        if (active) setItemsError(getApiErrorMessage(err, 'Could not load your posts.'))
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const visibleItems =
+    statusFilter === 'all'
+      ? myItems
+      : myItems.filter((item) => item.status === statusFilter)
+
+  const handleDeleteItem = async (id: string) => {
+    if (!window.confirm('Delete this entry permanently?')) return
+    try {
+      await api.delete(`/api/v1/content/${id}`)
+      setMyItems((prev) => prev.filter((item) => item.id !== id))
+    } catch (err) {
+      setItemsError(getApiErrorMessage(err, 'Could not delete item.'))
+    }
+  }
 
   useEffect(() => {
     if (!user?.handle) return
@@ -345,12 +383,89 @@ export function DashboardPage() {
           </section>
 
           <section className="subpage-card">
-            <div className="section-eyebrow">Publishing Queue</div>
-            <h2 className="profile-section-heading">Drafts &amp; Published Work</h2>
-            <p className="subpage-subtitle" style={{ marginTop: '8px' }}>
-              Your blog drafts, pending-review course/recommendation submissions,
-              and published dispatches will appear here in Module 3.
-            </p>
+            <div className="dashboard-head" style={{ marginBottom: '18px' }}>
+              <div>
+                <div className="section-eyebrow">Publishing Queue</div>
+                <h2 className="profile-section-heading">Drafts &amp; Published Work</h2>
+              </div>
+              <Link to="/write" className="btn btn-primary btn-sm">
+                + Write New
+              </Link>
+            </div>
+
+            <div className="filter-bar" style={{ marginBottom: '18px' }}>
+              {(['all', 'published', 'pending_review', 'draft'] as const).map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  className={`filter-tab${statusFilter === st ? ' active' : ''}`}
+                  onClick={() => setStatusFilter(st)}
+                >
+                  {st.replace('_', ' ')}
+                </button>
+              ))}
+            </div>
+
+            {itemsError && (
+              <div className="form-alert form-alert-error" style={{ marginBottom: '14px' }}>
+                {itemsError}
+              </div>
+            )}
+
+            {visibleItems.length === 0 ? (
+              <p className="subpage-subtitle">
+                No entries in this view yet. Click <strong>+ Write New</strong> to
+                compose a blog, tool guide, course, or recommendation.
+              </p>
+            ) : (
+              <div className="dashboard-items-list">
+                {visibleItems.map((item) => (
+                  <div key={item.id} className="dashboard-item-row">
+                    <div className="dashboard-item-info">
+                      <div className="tag-row" style={{ marginBottom: '6px' }}>
+                        <span className="badge badge-red">
+                          {formatContentType(item.type)}
+                        </span>
+                        <span
+                          className={`badge ${
+                            item.status === 'published'
+                              ? 'badge-silver'
+                              : item.status === 'pending_review'
+                                ? 'badge-critical'
+                                : ''
+                          }`}
+                        >
+                          {item.status.replace('_', ' ')}
+                        </span>
+                      </div>
+                      <Link
+                        to={`/posts/${item.slug}`}
+                        className="dashboard-item-title"
+                      >
+                        {item.title}
+                      </Link>
+                    </div>
+
+                    <div className="dashboard-item-actions">
+                      <Link to={`/posts/${item.slug}`} className="btn btn-ghost btn-sm">
+                        View
+                      </Link>
+                      <Link to={`/write/${item.id}`} className="btn btn-ghost btn-sm">
+                        Edit
+                      </Link>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        style={{ color: 'var(--red-bright)' }}
+                        onClick={() => void handleDeleteItem(item.id)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
         </div>
       </main>
