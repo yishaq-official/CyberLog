@@ -9,7 +9,6 @@ interface NavbarProps {
 
 const NAV_ITEMS = [
   { label: 'Dispatches', href: '#dispatches' },
-  { label: 'Terminal', href: '#terminal' },
   { label: 'Topics', href: '#topics' },
   { label: 'Threat Log', href: '#threat-log' },
 ]

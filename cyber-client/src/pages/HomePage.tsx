@@ -5,7 +5,6 @@ import { Navbar } from '../components/Navbar'
 import { Hero } from '../components/Hero'
 import { FeaturedPost } from '../components/FeaturedPost'
 import { DispatchesSection } from '../components/DispatchesSection'
-import { SignalTerminal } from '../components/SignalTerminal'
 import { TopicsSection } from '../components/TopicsSection'
 import { ThreatLog } from '../components/ThreatLog'
 import { SubscribeSection } from '../components/SubscribeSection'
@@ -63,8 +62,6 @@ export function HomePage() {
           onChangeCategory={setActiveCategory}
           onSelectDispatch={setSelectedDispatch}
         />
-
-        <SignalTerminal />
 
         <TopicsSection onSelectCategory={setActiveCategory} />
 

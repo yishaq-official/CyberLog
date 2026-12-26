@@ -53,9 +53,6 @@ export function Footer() {
               <li>
                 <a href="#threat-log">Threat Log</a>
               </li>
-              <li>
-                <a href="#terminal">Signal Shell</a>
-              </li>
             </ul>
           </div>
 

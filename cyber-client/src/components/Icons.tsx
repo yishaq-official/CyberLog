@@ -218,24 +218,6 @@ export function CheckIcon({ size = 14, className }: IconProps) {
   )
 }
 
-export function TerminalIcon({ size = 16, className }: IconProps) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M4 17L10 11L4 5" />
-      <path d="M12 19H20" />
-    </svg>
-  )
-}
-
 export function ArrowLeftIcon({ size = 16, className }: IconProps) {
   return (
     <svg
