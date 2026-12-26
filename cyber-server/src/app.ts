@@ -13,10 +13,13 @@ import {
   securityHeaders,
 } from "./middleware/security.js";
 import { createAuthRouter } from "./modules/auth/routes.js";
+import type { ProfileStore } from "./modules/users/repository.js";
+import { createUsersRouter } from "./modules/users/routes.js";
 
 export interface AppOptions {
   clientOrigin: string;
   auth?: Auth;
+  profileStore?: ProfileStore;
   isDbReady?: () => boolean;
   authRateLimitMax?: number;
   apiRateLimitMax?: number;
@@ -59,6 +62,10 @@ export function createApp(options: AppOptions): Express {
 
   if (options.auth) {
     app.use("/api/v1/auth", createAuthRouter(options.auth));
+  }
+
+  if (options.profileStore) {
+    app.use("/api/v1", createUsersRouter(options.profileStore, options.auth));
   }
 
   app.use(notFoundHandler);

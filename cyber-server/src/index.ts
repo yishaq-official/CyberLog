@@ -4,12 +4,18 @@ import { createAuth } from "./config/auth.js";
 import { connectDatabase, disconnectDatabase } from "./config/db.js";
 import { env } from "./config/env.js";
 import { createConsoleMailer } from "./config/mailer.js";
+import {
+  createMongoProfileStore,
+  ensureProfileIndexes,
+} from "./modules/users/repository.js";
 
 async function start(): Promise<void> {
   await connectDatabase(env.MONGODB_URI);
 
   const client = mongoose.connection.getClient();
   const db = client.db();
+  await ensureProfileIndexes(db);
+  const profileStore = createMongoProfileStore(db);
   const mailer = createConsoleMailer(env.NODE_ENV);
 
   const auth = createAuth({
@@ -26,6 +32,7 @@ async function start(): Promise<void> {
   const app = createApp({
     clientOrigin: env.CLIENT_ORIGIN,
     auth,
+    profileStore,
   });
 
   const server = app.listen(env.PORT, () => {
