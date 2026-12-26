@@ -1,18 +1,21 @@
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
-import { betterAuth } from "better-auth";
+import { betterAuth, type BetterAuthOptions } from "better-auth";
 import type { Db, MongoClient } from "mongodb";
 import type { Mailer } from "./mailer.js";
 
 export type UserRole = "member" | "moderator" | "admin";
 
-export interface AuthConfig {
-  db: Db;
-  client?: MongoClient;
+export interface AuthBaseConfig {
   secret: string;
   baseURL: string;
   clientOrigin: string;
   nodeEnv: "development" | "test" | "production";
   mailer: Mailer;
+}
+
+export interface AuthConfig extends AuthBaseConfig {
+  db: Db;
+  client?: MongoClient;
   /**
    * Enable MongoDB transactions for multi-document auth operations.
    * Keep false on standalone local MongoDB servers (no replica set);
@@ -21,17 +24,15 @@ export interface AuthConfig {
   useTransactions?: boolean;
 }
 
-export function createAuth(config: AuthConfig) {
-  const adapterConfig =
-    config.client !== undefined
-      ? { client: config.client, transaction: config.useTransactions ?? false }
-      : { transaction: false };
-
-  return betterAuth({
+export function buildAuthOptions(
+  config: AuthBaseConfig,
+  database: NonNullable<BetterAuthOptions["database"]>,
+): BetterAuthOptions {
+  return {
     secret: config.secret,
     baseURL: config.baseURL,
     trustedOrigins: [config.clientOrigin],
-    database: mongodbAdapter(config.db, adapterConfig),
+    database,
 
     emailAndPassword: {
       enabled: true,
@@ -96,7 +97,18 @@ export function createAuth(config: AuthConfig) {
     advanced: {
       useSecureCookies: config.nodeEnv === "production",
     },
-  });
+  };
+}
+
+export function createAuth(config: AuthConfig) {
+  const adapterConfig =
+    config.client !== undefined
+      ? { client: config.client, transaction: config.useTransactions ?? false }
+      : { transaction: false };
+
+  return betterAuth(
+    buildAuthOptions(config, mongodbAdapter(config.db, adapterConfig)),
+  );
 }
 
 export type Auth = ReturnType<typeof createAuth>;
