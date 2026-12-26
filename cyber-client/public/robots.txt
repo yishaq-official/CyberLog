@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Allow: /explore
+Allow: /posts/
+Allow: /authors/
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /write
+Disallow: /moderation
+Disallow: /login
+Disallow: /register

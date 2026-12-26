@@ -17,6 +17,7 @@ import {
   type AdvisoryStore,
 } from "./modules/advisories/routes.js";
 import { createAuthRouter } from "./modules/auth/routes.js";
+import { createSeoRouter } from "./modules/seo/routes.js";
 import {
   createDiscoveryRouter,
   type DiscoveryStore,
@@ -115,6 +116,7 @@ export function createApp(options: AppOptions): Express {
   }
 
   if (options.contentStore) {
+    app.use(createSeoRouter(options.contentStore, options.clientOrigin));
     app.use("/api/v1", createPostsRouter(options.contentStore, options.auth));
   }
 
