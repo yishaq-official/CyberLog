@@ -18,6 +18,10 @@ import {
   type DiscoveryStore,
 } from "./modules/discovery/routes.js";
 import {
+  createEngagementRouter,
+  type BookmarkStore,
+} from "./modules/engagement/routes.js";
+import {
   createModerationRouter,
   type AuditLogStore,
   type ReportStore,
@@ -38,6 +42,7 @@ export interface AppOptions {
   contentStore?: ContentStore;
   auditLogStore?: AuditLogStore;
   reportStore?: ReportStore;
+  bookmarkStore?: BookmarkStore;
   isDbReady?: () => boolean;
   authRateLimitMax?: number;
   apiRateLimitMax?: number;
@@ -107,6 +112,17 @@ export function createApp(options: AppOptions): Express {
         options.auditLogStore,
         options.auth,
         options.reportStore,
+      ),
+    );
+  }
+
+  if (options.contentStore && options.bookmarkStore && options.auth) {
+    app.use(
+      "/api/v1",
+      createEngagementRouter(
+        options.contentStore,
+        options.bookmarkStore,
+        options.auth,
       ),
     );
   }
