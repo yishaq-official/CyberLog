@@ -6,7 +6,12 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../../app.js";
 import { buildAuthOptions, type Auth } from "../../config/auth.js";
 import type { ContentRecord, ContentStore } from "../posts/repository.js";
-import type { AuditLogEntryInput, AuditLogStore } from "./routes.js";
+import type {
+  AuditLogEntryInput,
+  AuditLogStore,
+  ReportRecord,
+  ReportStore,
+} from "./routes.js";
 
 const CLIENT_ORIGIN = "http://localhost:5173";
 
@@ -57,6 +62,60 @@ function createInMemoryContentStore(): ContentStore {
   };
 }
 
+function createInMemoryReportStore(): ReportStore {
+  const byId = new Map<string, ReportRecord>();
+  return {
+    async findOpenDuplicate(reporterId, targetType, targetId) {
+      for (const r of byId.values()) {
+        if (
+          r.reporterId === reporterId &&
+          r.targetType === targetType &&
+          r.targetId === targetId &&
+          r.status === "open"
+        ) {
+          return { ...r };
+        }
+      }
+      return null;
+    },
+    async create(input) {
+      const record: ReportRecord = {
+        ...input,
+        id: randomUUID(),
+        status: "open",
+        resolvedBy: null,
+        resolvedAt: null,
+        resolutionNote: null,
+        createdAt: new Date(),
+      };
+      byId.set(record.id, record);
+      return { ...record };
+    },
+    async findById(id) {
+      const r = byId.get(id);
+      return r ? { ...r } : null;
+    },
+    async list(status, limit = 50) {
+      return [...byId.values()]
+        .filter((r) => !status || r.status === status)
+        .slice(0, limit);
+    },
+    async resolve(id, data) {
+      const existing = byId.get(id);
+      if (!existing) return null;
+      const updated: ReportRecord = {
+        ...existing,
+        status: data.status,
+        resolvedBy: data.resolvedBy,
+        resolvedAt: new Date(),
+        resolutionNote: data.resolutionNote,
+      };
+      byId.set(id, updated);
+      return { ...updated };
+    },
+  };
+}
+
 function createHarness() {
   const memDb = {
     user: [] as Array<Record<string, unknown>>,
@@ -88,11 +147,13 @@ function createHarness() {
   ) as unknown as Auth;
 
   const contentStore = createInMemoryContentStore();
+  const reportStore = createInMemoryReportStore();
   const app = createApp({
     clientOrigin: CLIENT_ORIGIN,
     auth,
     contentStore,
     auditLogStore,
+    reportStore,
     isDbReady: () => true,
   });
 
@@ -217,5 +278,76 @@ describe("Module 5.1 — Moderation Queue & Audit Logs", () => {
     expect(auditLogs).toHaveLength(2);
     expect(auditLogs[0]?.action).toBe("CONTENT_APPROVED");
     expect(auditLogs[1]?.action).toBe("CONTENT_REJECTED");
+  });
+
+  it("handles user report creation, duplicate prevention, RBAC, and resolution with audit log", async () => {
+    const { app, memDb, auditLogs } = createHarness();
+    const memberCookies = await createUser(app, memDb, "rep@cyberlog.sec", "member");
+    const modCookies = await createUser(app, memDb, "mod2@cyberlog.sec", "moderator");
+
+    // Unauthenticated report rejected
+    const unauth = await request(app).post("/api/v1/reports").send({
+      targetType: "content",
+      targetId: "post_1",
+      reason: "malware_or_phishing",
+    });
+    expect(unauth.status).toBe(401);
+
+    // Authenticated member submits report
+    const created = await request(app)
+      .post("/api/v1/reports")
+      .set("Cookie", memberCookies)
+      .send({
+        targetType: "content",
+        targetId: "post_1",
+        reason: "malware_or_phishing",
+        details: "Links to a live executable.",
+      });
+    expect(created.status).toBe(201);
+    expect(created.body.report.status).toBe("open");
+
+    // Duplicate open report blocked
+    const dup = await request(app)
+      .post("/api/v1/reports")
+      .set("Cookie", memberCookies)
+      .send({
+        targetType: "content",
+        targetId: "post_1",
+        reason: "spam",
+      });
+    expect(dup.status).toBe(409);
+    expect(dup.body.code).toBe("DUPLICATE_REPORT");
+
+    // Member cannot list or resolve reports
+    expect(
+      (
+        await request(app)
+          .get("/api/v1/moderation/reports")
+          .set("Cookie", memberCookies)
+      ).status,
+    ).toBe(403);
+
+    // Moderator lists open reports and resolves
+    const list = await request(app)
+      .get("/api/v1/moderation/reports?status=open")
+      .set("Cookie", modCookies);
+    expect(list.status).toBe(200);
+    expect(list.body.reports).toHaveLength(1);
+
+    const reportId = created.body.report.id;
+    const resolved = await request(app)
+      .post(`/api/v1/moderation/reports/${reportId}/resolve`)
+      .set("Cookie", modCookies)
+      .send({ action: "resolve", note: "Removed offending post." });
+    expect(resolved.status).toBe(200);
+    expect(resolved.body.report.status).toBe("resolved");
+    expect(auditLogs.at(-1)?.action).toBe("REPORT_RESOLVED");
+
+    // Cannot re-resolve
+    const again = await request(app)
+      .post(`/api/v1/moderation/reports/${reportId}/resolve`)
+      .set("Cookie", modCookies)
+      .send({ action: "dismiss" });
+    expect(again.status).toBe(409);
   });
 });

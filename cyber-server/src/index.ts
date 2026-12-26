@@ -5,7 +5,10 @@ import { connectDatabase, disconnectDatabase } from "./config/db.js";
 import { env } from "./config/env.js";
 import { createConsoleMailer } from "./config/mailer.js";
 import { createMongoDiscoveryStore } from "./modules/discovery/routes.js";
-import { createMongoAuditLogStore } from "./modules/moderation/routes.js";
+import {
+  createMongoAuditLogStore,
+  createMongoReportStore,
+} from "./modules/moderation/routes.js";
 import { createMongoContentStore } from "./modules/posts/repository.js";
 import { createMongoTopicStore } from "./modules/topics/routes.js";
 import {
@@ -24,6 +27,7 @@ async function start(): Promise<void> {
   const discoveryStore = createMongoDiscoveryStore();
   const contentStore = createMongoContentStore();
   const auditLogStore = createMongoAuditLogStore();
+  const reportStore = createMongoReportStore();
   const mailer = createConsoleMailer(env.NODE_ENV);
 
   const auth = createAuth({
@@ -45,6 +49,7 @@ async function start(): Promise<void> {
     discoveryStore,
     contentStore,
     auditLogStore,
+    reportStore,
   });
 
   const server = app.listen(env.PORT, () => {

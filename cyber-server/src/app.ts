@@ -20,6 +20,7 @@ import {
 import {
   createModerationRouter,
   type AuditLogStore,
+  type ReportStore,
 } from "./modules/moderation/routes.js";
 import type { ContentStore } from "./modules/posts/repository.js";
 import { createPostsRouter } from "./modules/posts/routes.js";
@@ -36,6 +37,7 @@ export interface AppOptions {
   discoveryStore?: DiscoveryStore;
   contentStore?: ContentStore;
   auditLogStore?: AuditLogStore;
+  reportStore?: ReportStore;
   isDbReady?: () => boolean;
   authRateLimitMax?: number;
   apiRateLimitMax?: number;
@@ -104,6 +106,7 @@ export function createApp(options: AppOptions): Express {
         options.contentStore,
         options.auditLogStore,
         options.auth,
+        options.reportStore,
       ),
     );
   }
