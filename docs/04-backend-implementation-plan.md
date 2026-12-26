@@ -20,7 +20,7 @@ Three real constraints in our exact dependency versions (`express@5.2.1`, `bette
 
 Update `[ ]` → `[x]` as each step passes its verification check.
 
-- **Module 0 — Bootstrap (Auth Prerequisite):** `0.1 [ ]` · `0.2 [ ]`
+- **Module 0 — Bootstrap (Auth Prerequisite):** `0.1 [x]` · `0.2 [ ]`
 - **Module 1 — Auth & Identity (First Feature Module):** `1.1 [ ]` · `1.2 [ ]` · `1.3 [ ]` · `1.4 [ ]` · `1.5 [ ]`
 - **Module 2 — Users & Author Profiles:** `2.1 [ ]` · `2.2 [ ]`
 - **Module 3 — Content & Publishing:** `3.1 [ ]` · `3.2 [ ]` · `3.3 [ ]` · `3.4 [ ]` · `3.5 [ ]`
