@@ -31,13 +31,6 @@ export function Hero({ recentDispatches, onSelectDispatch }: HeroProps) {
 
       <div className="container hero-inner">
         <div className="reveal">
-          <div className="hero-status">
-            <span className="pulse-dot" aria-hidden="true" />
-            <span>Live Research Feed</span>
-            <span className="hero-status-sep">//</span>
-            <span>Issue 042</span>
-          </div>
-
           <h1 className="hero-title">
             Decode The <span className="hero-title-accent">Breach.</span>
             <br />
@@ -56,7 +49,7 @@ export function Hero({ recentDispatches, onSelectDispatch }: HeroProps) {
               className="btn btn-primary"
               onClick={() => leadDispatch && onSelectDispatch(leadDispatch)}
             >
-              <span>Read Issue 042</span>
+              <span>Read Latest</span>
               <ArrowRightIcon size={15} />
             </button>
             <a href="#dispatches" className="btn btn-ghost">

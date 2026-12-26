@@ -1,21 +1,6 @@
-import { useState } from 'react'
-import { BrandMark, CheckIcon, CopyIcon } from './Icons'
-
-const PGP_FINGERPRINT = '7F4A 9C2E 88B1 D403 E21A 660C 91F0 4D8E'
+import { BrandMark } from './Icons'
 
 export function Footer() {
-  const [copied, setCopied] = useState(false)
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(PGP_FINGERPRINT.replace(/\s+/g, ''))
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 2000)
-    } catch {
-      setCopied(false)
-    }
-  }
-
   return (
     <footer className="footer">
       <div className="container">
@@ -31,14 +16,6 @@ export function Footer() {
               Independent cybersecurity research journal covering offensive
               tradecraft, malware analysis, and resilient defense engineering.
             </p>
-            <button type="button" className="pgp-btn" onClick={handleCopy}>
-              {copied ? (
-                <CheckIcon size={13} className="text-red" />
-              ) : (
-                <CopyIcon size={13} />
-              )}
-              <span>{copied ? 'PGP KEY COPIED' : `PGP: ${PGP_FINGERPRINT.slice(0, 19)}...`}</span>
-            </button>
           </div>
 
           <div>
