@@ -12,6 +12,10 @@ import {
   requestIdMiddleware,
   securityHeaders,
 } from "./middleware/security.js";
+import {
+  createAdvisoriesRouter,
+  type AdvisoryStore,
+} from "./modules/advisories/routes.js";
 import { createAuthRouter } from "./modules/auth/routes.js";
 import {
   createDiscoveryRouter,
@@ -52,6 +56,7 @@ export interface AppOptions {
   reactionStore?: ReactionStore;
   commentStore?: CommentStore;
   newsletterStore?: NewsletterStore;
+  advisoryStore?: AdvisoryStore;
   isDbReady?: () => boolean;
   authRateLimitMax?: number;
   apiRateLimitMax?: number;
@@ -140,6 +145,10 @@ export function createApp(options: AppOptions): Express {
 
   if (options.newsletterStore) {
     app.use("/api/v1", createNewsletterRouter(options.newsletterStore));
+  }
+
+  if (options.advisoryStore) {
+    app.use("/api/v1", createAdvisoriesRouter(options.advisoryStore, options.auth));
   }
 
   app.use(notFoundHandler);
