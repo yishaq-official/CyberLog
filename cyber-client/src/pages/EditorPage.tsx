@@ -18,7 +18,7 @@ export function EditorPage() {
   const { id } = useParams()
   const isEditing = Boolean(id)
   const navigate = useNavigate()
-  const { user } = useAuth()
+  const { user, refreshSession } = useAuth()
 
   const [topics, setTopics] = useState<TopicItem[]>(FALLBACK_TOPICS)
   const [preview, setPreview] = useState(false)
@@ -50,6 +50,15 @@ export function EditorPage() {
   const [externalUrl, setExternalUrl] = useState('')
   const [resourceKind, setResourceKind] = useState('book')
   const [creator, setCreator] = useState('')
+
+  useEffect(() => {
+    if (!user || user.emailVerified) return
+    const onFocus = () => {
+      void refreshSession()
+    }
+    window.addEventListener('focus', onFocus)
+    return () => window.removeEventListener('focus', onFocus)
+  }, [user, refreshSession])
 
   useEffect(() => {
     api

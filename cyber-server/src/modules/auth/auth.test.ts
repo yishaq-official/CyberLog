@@ -115,6 +115,9 @@ describe("Module 1 — Auth & Identity", () => {
     expect(clean.body.user.handle).toBeUndefined();
     expect(sentVerification).toHaveLength(1);
     expect(sentVerification[0]?.to).toBe("alice@cyberlog.sec");
+    expect(new URL(sentVerification[0]!.url).searchParams.get("callbackURL")).toBe(
+      `${CLIENT_ORIGIN}/dashboard`,
+    );
   });
 
   it("returns uniform error response for unknown email and wrong password", async () => {

@@ -57,9 +57,21 @@ export function buildAuthOptions(
       autoSignInAfterVerification: true,
       expiresIn: 60 * 60,
       async sendVerificationEmail({ user, url }) {
+        // Better Auth defaults callbackURL to relative "/" (which resolves to
+        // the backend API port instead of the frontend). Point relative paths
+        // to the configured clientOrigin so clicking the link lands on the app.
+        const parsedUrl = new URL(url);
+        const callback = parsedUrl.searchParams.get("callbackURL");
+        if (!callback || (callback.startsWith("/") && !callback.startsWith("//"))) {
+          const targetPath = callback && callback !== "/" ? callback : "/dashboard";
+          parsedUrl.searchParams.set(
+            "callbackURL",
+            `${config.clientOrigin}${targetPath}`,
+          );
+        }
         await config.mailer.sendVerificationEmail({
           to: user.email,
-          url,
+          url: parsedUrl.toString(),
         });
       },
     },

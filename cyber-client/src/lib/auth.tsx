@@ -99,6 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         name,
         email,
         password,
+        callbackURL: `${window.location.origin}/dashboard`,
       })
       return refreshSession()
     },
@@ -123,7 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const resendVerificationEmail = useCallback(async (email: string) => {
     await api.post('/api/auth/send-verification-email', {
       email,
-      callbackURL: `${window.location.origin}/`,
+      callbackURL: `${window.location.origin}/dashboard`,
     })
   }, [])
 

@@ -150,6 +150,15 @@ export function DashboardPage() {
     }
   }
 
+  useEffect(() => {
+    if (!user || user.emailVerified) return
+    const onFocus = () => {
+      void refreshSession()
+    }
+    window.addEventListener('focus', onFocus)
+    return () => window.removeEventListener('focus', onFocus)
+  }, [user, refreshSession])
+
   const handleResendVerification = async () => {
     if (!user?.email) return
     setVerifyMessage('')
@@ -157,9 +166,16 @@ export function DashboardPage() {
       await resendVerificationEmail(user.email)
       setVerifyMessage('Verification email sent. Check your inbox.')
     } catch (err) {
-      setVerifyMessage(
-        getApiErrorMessage(err, 'Unable to send verification email right now.'),
+      const msg = getApiErrorMessage(
+        err,
+        'Unable to send verification email right now.',
       )
+      if (msg.toLowerCase().includes('already verified')) {
+        await refreshSession()
+        setVerifyMessage('Your email is already verified — account status refreshed.')
+        return
+      }
+      setVerifyMessage(msg)
     }
   }
 
