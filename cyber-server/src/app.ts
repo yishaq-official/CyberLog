@@ -13,6 +13,10 @@ import {
   securityHeaders,
 } from "./middleware/security.js";
 import { createAuthRouter } from "./modules/auth/routes.js";
+import {
+  createDiscoveryRouter,
+  type DiscoveryStore,
+} from "./modules/discovery/routes.js";
 import type { ContentStore } from "./modules/posts/repository.js";
 import { createPostsRouter } from "./modules/posts/routes.js";
 import { createTopicsRouter } from "./modules/topics/routes.js";
@@ -25,6 +29,7 @@ export interface AppOptions {
   auth?: Auth;
   profileStore?: ProfileStore;
   topicStore?: TopicStore;
+  discoveryStore?: DiscoveryStore;
   contentStore?: ContentStore;
   isDbReady?: () => boolean;
   authRateLimitMax?: number;
@@ -76,6 +81,11 @@ export function createApp(options: AppOptions): Express {
 
   if (options.topicStore) {
     app.use("/api/v1", createTopicsRouter(options.topicStore));
+  }
+
+  // Mount discovery BEFORE posts so GET /content/featured is not captured by /content/:slug
+  if (options.discoveryStore) {
+    app.use("/api/v1", createDiscoveryRouter(options.discoveryStore));
   }
 
   if (options.contentStore) {

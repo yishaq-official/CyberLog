@@ -4,6 +4,7 @@ import { createAuth } from "./config/auth.js";
 import { connectDatabase, disconnectDatabase } from "./config/db.js";
 import { env } from "./config/env.js";
 import { createConsoleMailer } from "./config/mailer.js";
+import { createMongoDiscoveryStore } from "./modules/discovery/routes.js";
 import { createMongoContentStore } from "./modules/posts/repository.js";
 import { createMongoTopicStore } from "./modules/topics/routes.js";
 import {
@@ -19,6 +20,7 @@ async function start(): Promise<void> {
   await ensureProfileIndexes(db);
   const profileStore = createMongoProfileStore(db);
   const topicStore = createMongoTopicStore();
+  const discoveryStore = createMongoDiscoveryStore();
   const contentStore = createMongoContentStore();
   const mailer = createConsoleMailer(env.NODE_ENV);
 
@@ -38,6 +40,7 @@ async function start(): Promise<void> {
     auth,
     profileStore,
     topicStore,
+    discoveryStore,
     contentStore,
   });
 
