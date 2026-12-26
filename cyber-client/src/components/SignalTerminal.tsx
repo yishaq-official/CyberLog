@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { DISPATCHES, THREAT_LOG, TOPICS } from '../data/dispatches'
+import { api } from '../lib/api'
+import type { TopicItem } from '../types/content'
 import { TerminalIcon } from './Icons'
 
 interface TermLine {
@@ -38,7 +40,7 @@ export function SignalTerminal() {
     ])
   }
 
-  const runCommand = (raw: string) => {
+  const runCommand = async (raw: string) => {
     const cmd = raw.trim().toLowerCase()
     if (!cmd) return
 
@@ -53,36 +55,93 @@ export function SignalTerminal() {
       appendLines([
         {
           text: [
-            'Available commands:',
-            '  status      — feed health, issue counter, archive stats',
-            '  latest      — list the 3 newest research dispatches',
+            'Available commands (read-only allowlist):',
+            '  status      — API health, feed status, archive summary',
+            '  latest      — list the 3 newest published entries',
             '  topics      — display core publication tracks',
-            '  cve --top   — show critical advisories from the threat log',
+            '  cve --top   — show recent advisories from the threat log',
             '  whoami      — about CyberLog editorial ethos',
             '  clear       — reset terminal buffer',
           ].join('\n'),
         },
       ])
     } else if (cmd === 'status') {
-      appendLines([
-        { text: 'FEED      : LIVE  [ISSUE #042]', tone: 'accent' },
-        {
-          text: `ARCHIVE   : ${DISPATCHES.length} featured reports indexed (140+ total)\nSIGNALS   : ${THREAT_LOG.length} active CVE advisories tracked\nMODE      : Independent · Ad-free · Open Research`,
-        },
-      ])
+      try {
+        const res = await api.get<{ status: string; db: string }>('/api/v1/health')
+        appendLines([
+          { text: `API       : ${res.data.status.toUpperCase()}  [DB: ${res.data.db.toUpperCase()}]`, tone: 'accent' },
+          { text: 'MODE      : Live backend connected · Read-only shell' },
+        ])
+      } catch {
+        appendLines([
+          { text: 'FEED      : SHOWCASE MODE  [ISSUE #042]', tone: 'accent' },
+          {
+            text: `ARCHIVE   : ${DISPATCHES.length} showcase reports indexed\nSIGNALS   : ${THREAT_LOG.length} advisory snapshots\nAPI       : Offline (showing local fallback data)`,
+          },
+        ])
+      }
     } else if (cmd === 'latest') {
+      try {
+        const res = await api.get<{
+          items: Array<{ type: string; slug: string; title: string }>
+        }>('/api/v1/content?limit=3&sort=latest')
+        if (res.data.items.length > 0) {
+          appendLines(
+            res.data.items.map((item) => ({
+              text: `[${item.type.toUpperCase()}] ${item.title} -> /posts/${item.slug}`,
+            })),
+          )
+          return
+        }
+      } catch {
+        // Fall through to showcase items
+      }
       appendLines(
         DISPATCHES.slice(0, 3).map((d) => ({
           text: `[${d.code}] ${d.severity.padEnd(8)} | ${d.title}`,
         })),
       )
     } else if (cmd === 'topics') {
+      try {
+        const res = await api.get<{ topics: TopicItem[] }>('/api/v1/topics')
+        if (res.data.topics.length > 0) {
+          appendLines(
+            res.data.topics.map((t) => ({
+              text: `${String(t.order).padStart(2, '0')} // ${t.name.padEnd(24)} (/explore?topic=${t.slug})`,
+            })),
+          )
+          return
+        }
+      } catch {
+        // Fall through to showcase topics
+      }
       appendLines(
         TOPICS.map((t) => ({
           text: `${t.index} // ${t.title.padEnd(24)} (${t.count} reports)`,
         })),
       )
     } else if (cmd === 'cve --top' || cmd === 'cve') {
+      try {
+        const res = await api.get<{
+          advisories: Array<{
+            cve: string
+            cvss: number
+            status: string
+            component: string
+          }>
+        }>('/api/v1/advisories?limit=3')
+        if (res.data.advisories.length > 0) {
+          appendLines(
+            res.data.advisories.map((c) => ({
+              text: `${c.cve} | CVSS ${c.cvss.toFixed(1)} | ${c.status.padEnd(14)} | ${c.component}`,
+              tone: c.status === 'ACTIVE EXPLOIT' ? 'accent' : 'normal',
+            })),
+          )
+          return
+        }
+      } catch {
+        // Fall through to showcase threat log
+      }
       appendLines(
         THREAT_LOG.slice(0, 3).map((c) => ({
           text: `${c.cve} | CVSS ${c.cvss.toFixed(1)} | ${c.status.padEnd(14)} | ${c.component}`,
@@ -92,7 +151,7 @@ export function SignalTerminal() {
     } else if (cmd === 'whoami') {
       appendLines([
         {
-          text: 'CyberLog is an independent security research journal focused on high-signal offensive breakdowns, malware reversing, and practical defense engineering.',
+          text: 'CyberLog is an open cybersecurity publishing platform for blogs, tool guides, external courses, recommendations, and threat advisories.',
         },
       ])
     } else {
@@ -107,7 +166,7 @@ export function SignalTerminal() {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
-    runCommand(input)
+    void runCommand(input)
     setInput('')
   }
 
@@ -121,9 +180,9 @@ export function SignalTerminal() {
               Query The Signal Shell
             </h2>
             <p className="section-subtitle">
-              Skip the menu clutter. Inspect CyberLog&apos;s latest dispatches,
-              active CVEs, and research tracks directly from a lightweight browser
-              terminal.
+              Skip the menu clutter. Inspect CyberLog&apos;s latest entries,
+              active CVEs, API status, and research tracks from a read-only
+              browser terminal.
             </p>
 
             <div className="terminal-quick-cmds" aria-label="Quick terminal commands">
@@ -132,7 +191,7 @@ export function SignalTerminal() {
                   key={cmd}
                   type="button"
                   className="cmd-pill"
-                  onClick={() => runCommand(cmd)}
+                  onClick={() => void runCommand(cmd)}
                 >
                   $ {cmd}
                 </button>
@@ -151,7 +210,7 @@ export function SignalTerminal() {
                 <TerminalIcon size={13} />
                 guest@cyberlog: ~
               </span>
-              <span className="text-red">TLS 1.3</span>
+              <span className="text-red">READ-ONLY</span>
             </div>
 
             <div ref={outputRef} className="terminal-output" aria-live="polite">
