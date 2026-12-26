@@ -25,3 +25,34 @@ bookmarkSchema.index({ userId: 1, createdAt: -1 });
 export const BookmarkModel: Model<BookmarkDocument> =
   mongoose.models["Bookmark"] ??
   mongoose.model<BookmarkDocument>("Bookmark", bookmarkSchema);
+
+export const REACTION_KINDS = ["upvote", "insightful"] as const;
+export type ReactionKind = (typeof REACTION_KINDS)[number];
+
+export interface ReactionDocument {
+  schemaVersion: number;
+  userId: string;
+  contentId: string;
+  kind: ReactionKind;
+  createdAt: Date;
+}
+
+const reactionSchema = new Schema<ReactionDocument>(
+  {
+    schemaVersion: { type: Number, required: true, default: 1 },
+    userId: { type: String, required: true },
+    contentId: { type: String, required: true },
+    kind: { type: String, required: true, enum: REACTION_KINDS },
+  },
+  {
+    collection: "reactions",
+    timestamps: { createdAt: true, updatedAt: false },
+  },
+);
+
+reactionSchema.index({ userId: 1, contentId: 1, kind: 1 }, { unique: true });
+reactionSchema.index({ contentId: 1, kind: 1 });
+
+export const ReactionModel: Model<ReactionDocument> =
+  mongoose.models["Reaction"] ??
+  mongoose.model<ReactionDocument>("Reaction", reactionSchema);

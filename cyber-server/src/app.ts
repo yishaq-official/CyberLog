@@ -20,6 +20,7 @@ import {
 import {
   createEngagementRouter,
   type BookmarkStore,
+  type ReactionStore,
 } from "./modules/engagement/routes.js";
 import {
   createModerationRouter,
@@ -43,6 +44,7 @@ export interface AppOptions {
   auditLogStore?: AuditLogStore;
   reportStore?: ReportStore;
   bookmarkStore?: BookmarkStore;
+  reactionStore?: ReactionStore;
   isDbReady?: () => boolean;
   authRateLimitMax?: number;
   apiRateLimitMax?: number;
@@ -123,6 +125,7 @@ export function createApp(options: AppOptions): Express {
         options.contentStore,
         options.bookmarkStore,
         options.auth,
+        options.reactionStore,
       ),
     );
   }
