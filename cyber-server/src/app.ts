@@ -3,6 +3,7 @@ import express, { type Express } from "express";
 import type { Auth } from "./config/auth.js";
 import { isDatabaseReady } from "./config/db.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
+import { requestLogger } from "./middleware/logger.js";
 import {
   createApiRateLimiter,
   createAuthRateLimiter,
@@ -70,6 +71,7 @@ export function createApp(options: AppOptions): Express {
   app.disable("x-powered-by");
 
   app.use(requestIdMiddleware);
+  app.use(requestLogger);
   app.use(securityHeaders);
   app.use(createCorsMiddleware(options.clientOrigin));
 

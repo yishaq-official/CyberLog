@@ -28,7 +28,7 @@ Update `[ ]` → `[x]` as each step passes its verification check.
 - **Module 5 — Moderation & Safety:** `5.1 [x]` · `5.2 [x]` · `5.3 [x]`
 - **Module 6 — Engagement & Newsletter:** `6.1 [x]` · `6.2 [x]` · `6.3 [x]` · `6.4 [x]`
 - **Module 7 — Advisories & Live Signal Shell:** `7.1 [x]` · `7.2 [x]`
-- **Module 8 — Hardening & Launch Readiness:** `8.1 [x]` · `8.2 [ ]`
+- **Module 8 — Hardening & Launch Readiness:** `8.1 [x]` · `8.2 [x]`
 
 ---
 
