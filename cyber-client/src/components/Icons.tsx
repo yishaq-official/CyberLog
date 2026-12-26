@@ -364,3 +364,40 @@ export function GithubIcon({ size = 16, className }: IconProps) {
     </svg>
   )
 }
+
+export function UserIcon({ size = 16, className }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 20C4 16.2 7.6 13.5 12 13.5C16.4 13.5 20 16.2 20 20" />
+    </svg>
+  )
+}
+
+export function LogOutIcon({ size = 15, className }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M9 4H5V20H9" />
+      <path d="M16 17L21 12L16 7" />
+      <path d="M21 12H9" />
+    </svg>
+  )
+}

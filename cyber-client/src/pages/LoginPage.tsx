@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import shieldArtwork from '../assets/article-zero-day.jpg'
+import { getApiErrorMessage, sanitizeRedirectPath } from '../lib/api'
+import { useAuth } from '../lib/auth'
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -18,6 +20,13 @@ import {
 type AuthMode = 'login' | 'reset'
 
 export function LoginPage() {
+  const { signIn, requestPasswordReset } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const redirectTo = sanitizeRedirectPath(
+    (location.state as { from?: unknown } | null)?.from,
+  )
+
   const [mode, setMode] = useState<AuthMode>('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -26,14 +35,13 @@ export function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const [authenticated, setAuthenticated] = useState(false)
 
-  const handleLoginSubmit = (e: FormEvent) => {
+  const handleLoginSubmit = async (e: FormEvent) => {
     e.preventDefault()
     const trimmedEmail = email.trim()
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setError('Enter a valid operator email address.')
+      setError('Enter a valid email address.')
       setNotice('')
       return
     }
@@ -48,38 +56,49 @@ export function LoginPage() {
     setNotice('')
     setLoading(true)
 
-    window.setTimeout(() => {
+    try {
+      await signIn({
+        email: trimmedEmail,
+        password,
+        rememberMe: remember,
+      })
+      navigate(redirectTo, { replace: true })
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Invalid email or password.'))
+    } finally {
       setLoading(false)
-      setAuthenticated(true)
-    }, 650)
+    }
   }
 
-  const handleResetSubmit = (e: FormEvent) => {
+  const handleResetSubmit = async (e: FormEvent) => {
     e.preventDefault()
     const trimmedEmail = email.trim()
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setError('Enter the email address associated with your operator account.')
+      setError('Enter the email address associated with your account.')
       setNotice('')
       return
     }
 
     setError('')
+    setNotice('')
     setLoading(true)
 
-    window.setTimeout(() => {
-      setLoading(false)
+    try {
+      await requestPasswordReset(trimmedEmail)
       setNotice(
-        `Recovery link staged for ${trimmedEmail}. (Frontend preview — connect cyber-server auth to send mail.)`,
+        'If an account matches that email, a single-use recovery link has been sent.',
       )
-    }, 550)
-  }
-
-  const handleProviderNotice = (provider: string) => {
-    setError('')
-    setNotice(
-      `${provider} authentication is ready to wire to cyber-server (Better Auth).`,
-    )
+    } catch (err) {
+      setError(
+        getApiErrorMessage(
+          err,
+          'Unable to request a recovery link right now. Please try again.',
+        ),
+      )
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -88,7 +107,6 @@ export function LoginPage() {
       <div className="login-ambient-glow" aria-hidden="true" />
 
       <div className="login-layout">
-        {/* Left Brand & Security Visual Panel */}
         <aside className="login-showcase" aria-label="CyberLog access overview">
           <div className="login-showcase-bg" aria-hidden="true">
             <img src={shieldArtwork} alt="" />
@@ -115,8 +133,8 @@ export function LoginPage() {
               Authenticate To The <span className="text-red">Network.</span>
             </h1>
             <p className="login-showcase-copy">
-              Access saved dispatches, annotated YARA rule packs, full CVE
-              diff archives, and the CyberLog editorial workspace.
+              Publish write-ups and tool guides, curate course recommendations,
+              bookmark research, and manage your CyberLog workspace.
             </p>
 
             <div className="login-security-specs">
@@ -124,14 +142,14 @@ export function LoginPage() {
                 <ShieldIcon size={16} className="text-red" />
                 <div>
                   <div className="login-spec-title">Encrypted Session</div>
-                  <div className="login-spec-sub">TLS 1.3 · HttpOnly tokens</div>
+                  <div className="login-spec-sub">HttpOnly cookies · Server revocation</div>
                 </div>
               </div>
               <div className="login-spec-item">
                 <KeyIcon size={16} className="text-red" />
                 <div>
-                  <div className="login-spec-title">Passkey Ready</div>
-                  <div className="login-spec-sub">FIDO2 / WebAuthn compatible</div>
+                  <div className="login-spec-title">Verified Publishing</div>
+                  <div className="login-spec-sub">Draft instantly · Verify to publish</div>
                 </div>
               </div>
             </div>
@@ -143,7 +161,6 @@ export function LoginPage() {
           </div>
         </aside>
 
-        {/* Right Authentication Form Panel */}
         <main className="login-form-side">
           <div className="login-top-nav">
             <Link to="/" className="login-back-link">
@@ -155,47 +172,13 @@ export function LoginPage() {
 
           <div className="login-card-wrap">
             <div className="login-card bracket-frame reveal">
-              {authenticated ? (
-                <div className="login-success-state" role="status">
-                  <div className="login-success-icon" aria-hidden="true">
-                    <CheckIcon size={24} />
-                  </div>
-                  <div className="section-eyebrow">Session Verified</div>
-                  <h2 className="login-title">Access Granted</h2>
-                  <p className="login-subtitle">
-                    Preview authentication succeeded for{' '}
-                    <strong style={{ color: 'var(--steel-white)' }}>
-                      {email.trim()}
-                    </strong>
-                    . Connect this form to <code className="inline-code">cyber-server</code>{' '}
-                    for live Better Auth sessions.
-                  </p>
-
-                  <div className="login-success-actions">
-                    <Link to="/" className="btn btn-primary" style={{ width: '100%' }}>
-                      <span>Enter CyberLog</span>
-                      <ArrowRightIcon size={15} />
-                    </Link>
-                    <button
-                      type="button"
-                      className="btn btn-ghost"
-                      style={{ width: '100%' }}
-                      onClick={() => {
-                        setAuthenticated(false)
-                        setPassword('')
-                      }}
-                    >
-                      Sign Out Preview
-                    </button>
-                  </div>
-                </div>
-              ) : mode === 'reset' ? (
+              {mode === 'reset' ? (
                 <>
                   <div className="login-card-head">
                     <div className="section-eyebrow">Key Recovery</div>
                     <h2 className="login-title">Reset Password</h2>
                     <p className="login-subtitle">
-                      Enter your registered email and we&apos;ll stage a one-time
+                      Enter your registered email to receive a single-use
                       recovery link.
                     </p>
                   </div>
@@ -203,7 +186,7 @@ export function LoginPage() {
                   <form className="login-form" onSubmit={handleResetSubmit} noValidate>
                     <div className="form-field">
                       <label htmlFor="reset-email" className="form-label">
-                        Operator Email
+                        Email Address
                       </label>
                       <div className="input-shell">
                         <MailIcon size={16} className="input-icon" />
@@ -239,13 +222,13 @@ export function LoginPage() {
                       className="btn btn-primary login-submit"
                       disabled={loading}
                     >
-                      <span>{loading ? 'Staging Link...' : 'Send Recovery Link'}</span>
+                      <span>{loading ? 'Sending Link...' : 'Send Recovery Link'}</span>
                       {!loading && <ArrowRightIcon size={15} />}
                     </button>
                   </form>
 
                   <p className="login-footer-note">
-                    Remembered your passphrase?{' '}
+                    Remembered your password?{' '}
                     <button
                       type="button"
                       className="text-link-btn"
@@ -265,7 +248,8 @@ export function LoginPage() {
                     <div className="section-eyebrow">Operator Login</div>
                     <h2 className="login-title">Sign In</h2>
                     <p className="login-subtitle">
-                      Enter your credentials to continue to your CyberLog workspace.
+                      Enter your credentials to continue to your CyberLog
+                      workspace.
                     </p>
                   </div>
 
@@ -370,14 +354,15 @@ export function LoginPage() {
                   </form>
 
                   <div className="login-divider">
-                    <span>OR CONTINUE WITH</span>
+                    <span>PLANNED IN LATER ITERATION</span>
                   </div>
 
                   <div className="login-providers">
                     <button
                       type="button"
                       className="provider-btn"
-                      onClick={() => handleProviderNotice('Passkey / WebAuthn')}
+                      disabled
+                      title="Passkey / WebAuthn planned for Iteration 5"
                     >
                       <KeyIcon size={15} />
                       <span>Passkey</span>
@@ -385,7 +370,8 @@ export function LoginPage() {
                     <button
                       type="button"
                       className="provider-btn"
-                      onClick={() => handleProviderNotice('GitHub SSO')}
+                      disabled
+                      title="GitHub OAuth planned for Iteration 5"
                     >
                       <GithubIcon size={15} />
                       <span>GitHub</span>
@@ -393,9 +379,9 @@ export function LoginPage() {
                   </div>
 
                   <p className="login-footer-note">
-                    Don&apos;t have access yet?{' '}
-                    <Link to="/#subscribe" className="text-link">
-                      Join the Weekly Brief
+                    New to CyberLog?{' '}
+                    <Link to="/register" className="text-link">
+                      Create an account
                     </Link>
                   </p>
                 </>

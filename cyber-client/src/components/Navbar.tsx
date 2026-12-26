@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BrandMark, CloseIcon, MenuIcon, SearchIcon } from './Icons'
+import { useAuth } from '../lib/auth'
+import { BrandMark, CloseIcon, LogOutIcon, MenuIcon, SearchIcon } from './Icons'
 
 interface NavbarProps {
   onOpenSearch: () => void
@@ -14,6 +15,7 @@ const NAV_ITEMS = [
 ]
 
 export function Navbar({ onOpenSearch }: NavbarProps) {
+  const { user, signOut } = useAuth()
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -23,6 +25,8 @@ export function Navbar({ onOpenSearch }: NavbarProps) {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
+
+  const displayInitial = (user?.name || user?.email || 'U').slice(0, 1).toUpperCase()
 
   return (
     <header className={`navbar${scrolled ? ' scrolled' : ''}`}>
@@ -54,13 +58,46 @@ export function Navbar({ onOpenSearch }: NavbarProps) {
             <span className="kbd">⌘K</span>
           </button>
 
-          <Link to="/login" className="btn btn-ghost btn-sm nav-login-btn">
-            Login
-          </Link>
+          {user ? (
+            <div className="nav-user-group">
+              <span
+                className="nav-user-chip"
+                title={
+                  user.emailVerified
+                    ? `${user.email} (Verified)`
+                    : `${user.email} (Verify email to publish)`
+                }
+              >
+                <span className="nav-user-avatar" aria-hidden="true">
+                  {displayInitial}
+                </span>
+                <span className="nav-user-name">{user.name || user.email}</span>
+                {!user.emailVerified && (
+                  <span className="nav-unverified-dot" aria-label="Email not verified" />
+                )}
+              </span>
 
-          <a href="#subscribe" className="btn btn-primary btn-sm">
-            Subscribe
-          </a>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => void signOut()}
+                aria-label="Sign out"
+              >
+                <LogOutIcon size={14} />
+                <span>Sign Out</span>
+              </button>
+            </div>
+          ) : (
+            <>
+              <Link to="/login" className="btn btn-ghost btn-sm nav-login-btn">
+                Login
+              </Link>
+
+              <a href="#subscribe" className="btn btn-primary btn-sm">
+                Subscribe
+              </a>
+            </>
+          )}
 
           <button
             type="button"
@@ -87,20 +124,36 @@ export function Navbar({ onOpenSearch }: NavbarProps) {
             </a>
           ))}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '10px' }}>
-            <Link
-              to="/login"
-              className="btn btn-ghost btn-sm"
-              onClick={() => setMenuOpen(false)}
-            >
-              Operator Login
-            </Link>
-            <a
-              href="#subscribe"
-              className="btn btn-primary btn-sm"
-              onClick={() => setMenuOpen(false)}
-            >
-              Subscribe to Brief
-            </a>
+            {user ? (
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  setMenuOpen(false)
+                  void signOut()
+                }}
+              >
+                <LogOutIcon size={14} />
+                <span>Sign Out ({user.name || user.email})</span>
+              </button>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Operator Login
+                </Link>
+                <Link
+                  to="/register"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Create Account
+                </Link>
+              </>
+            )}
           </div>
         </nav>
       )}
