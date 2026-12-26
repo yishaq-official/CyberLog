@@ -13,6 +13,8 @@ import {
   securityHeaders,
 } from "./middleware/security.js";
 import { createAuthRouter } from "./modules/auth/routes.js";
+import type { ContentStore } from "./modules/posts/repository.js";
+import { createPostsRouter } from "./modules/posts/routes.js";
 import { createTopicsRouter } from "./modules/topics/routes.js";
 import type { TopicStore } from "./modules/topics/seedData.js";
 import type { ProfileStore } from "./modules/users/repository.js";
@@ -23,6 +25,7 @@ export interface AppOptions {
   auth?: Auth;
   profileStore?: ProfileStore;
   topicStore?: TopicStore;
+  contentStore?: ContentStore;
   isDbReady?: () => boolean;
   authRateLimitMax?: number;
   apiRateLimitMax?: number;
@@ -73,6 +76,10 @@ export function createApp(options: AppOptions): Express {
 
   if (options.topicStore) {
     app.use("/api/v1", createTopicsRouter(options.topicStore));
+  }
+
+  if (options.contentStore) {
+    app.use("/api/v1", createPostsRouter(options.contentStore, options.auth));
   }
 
   app.use(notFoundHandler);
