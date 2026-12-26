@@ -7,6 +7,7 @@ import { EditorPage } from './pages/EditorPage'
 import { ExplorePage } from './pages/ExplorePage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
+import { ModerationPage } from './pages/ModerationPage'
 import { PostDetailPage } from './pages/PostDetailPage'
 import { RegisterPage } from './pages/RegisterPage'
 import './styles/components.css'
@@ -43,6 +44,14 @@ export function App() {
             element={
               <AuthGuard>
                 <DashboardPage />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/moderation"
+            element={
+              <AuthGuard>
+                <ModerationPage />
               </AuthGuard>
             }
           />

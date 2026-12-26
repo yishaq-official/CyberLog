@@ -207,15 +207,22 @@ export function DashboardPage() {
                 </p>
               </div>
 
-              {user?.handle && (
-                <Link
-                  to={`/authors/${encodeURIComponent(user.handle)}`}
-                  className="btn btn-ghost btn-sm"
-                >
-                  <span>View Public Profile</span>
-                  <ArrowRightIcon size={14} />
-                </Link>
-              )}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+                {(user?.role === 'moderator' || user?.role === 'admin') && (
+                  <Link to="/moderation" className="btn btn-primary btn-sm">
+                    Moderation Desk
+                  </Link>
+                )}
+                {user?.handle && (
+                  <Link
+                    to={`/authors/${encodeURIComponent(user.handle)}`}
+                    className="btn btn-ghost btn-sm"
+                  >
+                    <span>View Public Profile</span>
+                    <ArrowRightIcon size={14} />
+                  </Link>
+                )}
+              </div>
             </div>
 
             {user && !user.emailVerified && (

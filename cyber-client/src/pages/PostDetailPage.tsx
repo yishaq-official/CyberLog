@@ -168,6 +168,10 @@ export function PostDetailPage() {
   }>({ loadedSlug: null, item: null, error: '' })
   const [actionError, setActionError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [reportOpen, setReportOpen] = useState(false)
+  const [reportReason, setReportReason] = useState('spam')
+  const [reportDetails, setReportDetails] = useState('')
+  const [reportStatus, setReportStatus] = useState('')
 
   useEffect(() => {
     let active = true
@@ -229,6 +233,25 @@ export function PostDetailPage() {
     } catch (err) {
       setActionError(getApiErrorMessage(err, 'Failed to delete content.'))
       setBusy(false)
+    }
+  }
+
+  const handleReportSubmit = async () => {
+    if (!item) return
+    setReportStatus('')
+    setActionError('')
+    try {
+      await api.post('/api/v1/reports', {
+        targetType: 'content',
+        targetId: item.id,
+        reason: reportReason,
+        ...(reportDetails.trim() ? { details: reportDetails.trim() } : {}),
+      })
+      setReportStatus('Report submitted for moderator review.')
+      setReportDetails('')
+      setReportOpen(false)
+    } catch (err) {
+      setActionError(getApiErrorMessage(err, 'Could not submit report.'))
     }
   }
 
@@ -394,6 +417,69 @@ export function PostDetailPage() {
                     #{tag}
                   </span>
                 ))}
+              </div>
+            )}
+
+            {user && item.status === 'published' && (
+              <div style={{ marginTop: '28px', paddingTop: '18px', borderTop: '1px solid var(--line-subtle)' }}>
+                {reportStatus && (
+                  <div className="form-alert form-alert-info" style={{ marginBottom: '12px' }}>
+                    {reportStatus}
+                  </div>
+                )}
+
+                {!reportOpen ? (
+                  <button
+                    type="button"
+                    className="text-link-btn"
+                    onClick={() => setReportOpen(true)}
+                  >
+                    Report this content
+                  </button>
+                ) : (
+                  <div className="subpage-card" style={{ padding: '18px 20px' }}>
+                    <div className="section-eyebrow">Report Content</div>
+                    <div className="explore-search-row" style={{ marginBottom: '10px' }}>
+                      <select
+                        className="cyber-input cyber-input-plain"
+                        value={reportReason}
+                        onChange={(e) => setReportReason(e.target.value)}
+                        style={{ maxWidth: '240px' }}
+                      >
+                        <option value="spam">Spam</option>
+                        <option value="malware_or_phishing">Malware or Phishing</option>
+                        <option value="harassment">Harassment</option>
+                        <option value="plagiarism">Plagiarism</option>
+                        <option value="misleading">Misleading</option>
+                        <option value="other">Other</option>
+                      </select>
+                      <input
+                        type="text"
+                        className="cyber-input cyber-input-plain"
+                        placeholder="Optional context..."
+                        value={reportDetails}
+                        onChange={(e) => setReportDetails(e.target.value)}
+                        maxLength={500}
+                      />
+                    </div>
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        onClick={() => void handleReportSubmit()}
+                      >
+                        Submit Report
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => setReportOpen(false)}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </article>
