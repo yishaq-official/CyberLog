@@ -24,7 +24,7 @@ Update `[ ]` → `[x]` as each step passes its verification check.
 - **Module 1 — Auth & Identity (First Feature Module):** `1.1 [x]` · `1.2 [x]` · `1.3 [x]` · `1.4 [x]` · `1.5 [x]`
 - **Module 2 — Users & Author Profiles:** `2.1 [x]` · `2.2 [x]`
 - **Module 3 — Content & Publishing:** `3.1 [x]` · `3.2 [x]` · `3.3 [x]` · `3.4 [x]` · `3.5 [x]`
-- **Module 4 — Discovery & Advanced Filtering:** `4.1 [x]` · `4.2 [x]` · `4.3 [ ]`
+- **Module 4 — Discovery & Advanced Filtering:** `4.1 [x]` · `4.2 [x]` · `4.3 [x]`
 - **Module 5 — Moderation & Safety:** `5.1 [ ]` · `5.2 [ ]` · `5.3 [ ]`
 - **Module 6 — Engagement & Newsletter:** `6.1 [ ]` · `6.2 [ ]` · `6.3 [ ]` · `6.4 [ ]`
 - **Module 7 — Advisories & Live Signal Shell:** `7.1 [ ]` · `7.2 [ ]`

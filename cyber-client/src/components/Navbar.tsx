@@ -39,6 +39,9 @@ export function Navbar({ onOpenSearch }: NavbarProps) {
         </a>
 
         <nav className="nav-links" aria-label="Primary navigation">
+          <Link to="/explore" className="nav-link">
+            Explore
+          </Link>
           {NAV_ITEMS.map((item) => (
             <a key={item.href} href={item.href} className="nav-link">
               {item.label}
@@ -117,6 +120,13 @@ export function Navbar({ onOpenSearch }: NavbarProps) {
 
       {menuOpen && (
         <nav className="mobile-drawer" aria-label="Mobile navigation">
+          <Link
+            to="/explore"
+            className="nav-link"
+            onClick={() => setMenuOpen(false)}
+          >
+            Explore
+          </Link>
           {NAV_ITEMS.map((item) => (
             <a
               key={item.href}

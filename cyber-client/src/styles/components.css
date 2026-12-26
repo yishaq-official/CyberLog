@@ -2521,3 +2521,131 @@ footer {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* ── Explore / Advanced Discovery Page ──────────────────────── */
+.explore-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.explore-mobile-toggle {
+  display: none;
+}
+
+.explore-search-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.explore-sort-select {
+  width: 190px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 680px) {
+  .explore-search-row {
+    flex-direction: column;
+  }
+  .explore-sort-select {
+    width: 100%;
+  }
+}
+
+.explore-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.active-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--steel-white);
+  border: 1px solid var(--red-border);
+  background: var(--red-tint);
+}
+
+.active-filter-chip:hover {
+  background: var(--red-tint-strong);
+}
+
+.explore-layout {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.explore-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px;
+  background: rgba(11, 11, 16, 0.92);
+  border: 1px solid var(--line-medium);
+}
+
+.explore-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.explore-type-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.explore-type-stack .filter-tab {
+  text-align: left;
+  width: 100%;
+}
+
+.explore-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 960px) {
+  .explore-mobile-toggle {
+    display: inline-flex;
+  }
+  .explore-layout {
+    grid-template-columns: 1fr;
+  }
+  .explore-sidebar {
+    display: none;
+  }
+  .explore-sidebar.open {
+    display: flex;
+  }
+}
+
+@media (max-width: 640px) {
+  .explore-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.search-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--line-subtle);
+  background: var(--bg-surface);
+}
