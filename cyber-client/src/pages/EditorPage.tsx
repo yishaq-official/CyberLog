@@ -297,9 +297,14 @@ export function EditorPage() {
               )}
 
               <div className="form-field">
-                <label htmlFor="ed-title" className="form-label">
-                  Title
-                </label>
+                <div className="form-label-row">
+                  <label htmlFor="ed-title" className="form-label">
+                    Title (min 5 chars)
+                  </label>
+                  <span className="mono" style={{ fontSize: '0.68rem', color: title.trim().length < 5 ? 'var(--red-bright)' : 'var(--steel-dim)' }}>
+                    {title.trim().length}/140
+                  </span>
+                </div>
                 <input
                   id="ed-title"
                   type="text"
@@ -313,9 +318,14 @@ export function EditorPage() {
               </div>
 
               <div className="form-field">
-                <label htmlFor="ed-summary" className="form-label">
-                  Summary (20–360 chars)
-                </label>
+                <div className="form-label-row">
+                  <label htmlFor="ed-summary" className="form-label">
+                    Summary (20–360 chars)
+                  </label>
+                  <span className="mono" style={{ fontSize: '0.68rem', color: summary.trim().length < 20 ? 'var(--red-bright)' : 'var(--steel-dim)' }}>
+                    {summary.trim().length}/360
+                  </span>
+                </div>
                 <textarea
                   id="ed-summary"
                   className="cyber-textarea"
@@ -554,8 +564,8 @@ export function EditorPage() {
               <span className="section-eyebrow" style={{ marginBottom: 0 }}>
                 {preview ? 'Rendered Preview (HTML-Escaped)' : 'Markdown Body'}
               </span>
-              <span className="mono" style={{ fontSize: '0.68rem', color: 'var(--steel-dim)' }}>
-                Supports # headings, lists, `code`, ```fences```, &gt; quotes, [links](https://)
+              <span className="mono" style={{ fontSize: '0.68rem', color: bodyMarkdown.trim().length < 40 ? 'var(--red-bright)' : 'var(--steel-dim)' }}>
+                {bodyMarkdown.trim().length} chars (min 40) · # headings, lists, `code`, ```fences```, &gt; quotes, [links](https://)
               </span>
             </div>
 

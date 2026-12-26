@@ -21,8 +21,31 @@ export function getApiErrorMessage(
 ): string {
   if (axios.isAxiosError(err)) {
     const data = err.response?.data as
-      | { message?: unknown; error?: unknown }
+      | {
+          message?: unknown
+          error?: unknown
+          details?: Array<{ path?: unknown; message?: unknown }>
+        }
       | undefined
+    if (Array.isArray(data?.details) && data.details.length > 0) {
+      const formatted = data.details
+        .filter(
+          (d) =>
+            typeof d?.message === 'string' && d.message.trim().length > 0,
+        )
+        .map((d) =>
+          typeof d.path === 'string' && d.path
+            ? `${d.path}: ${d.message}`
+            : String(d.message),
+        )
+      if (formatted.length > 0) {
+        const base =
+          typeof data.message === 'string' && data.message.trim()
+            ? `${data.message}: `
+            : ''
+        return `${base}${formatted.join(' · ')}`
+      }
+    }
     if (typeof data?.message === 'string' && data.message.trim()) {
       return data.message
     }
