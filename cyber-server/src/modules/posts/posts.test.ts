@@ -49,6 +49,12 @@ function createInMemoryContentStore(): ContentStore {
         .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
     },
 
+    async listByStatus(status, limit = 50) {
+      return [...byId.values()]
+        .filter((item) => item.status === status)
+        .slice(0, limit);
+    },
+
     async updateById(id, patch) {
       const existing = byId.get(id);
       if (!existing) return null;

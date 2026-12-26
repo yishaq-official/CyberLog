@@ -64,6 +64,10 @@ export interface ContentStore {
     authorId: string,
     status?: ContentStatus,
   ): Promise<ContentRecord[]>;
+  listByStatus(
+    status: ContentStatus,
+    limit?: number,
+  ): Promise<ContentRecord[]>;
   updateById(
     id: string,
     patch: UpdateContentRecordPatch,
@@ -175,6 +179,18 @@ export function createMongoContentStore(): ContentStore {
       const docs = await ContentModel.find(filter)
         .sort({ updatedAt: -1, _id: -1 })
         .limit(100)
+        .lean();
+
+      return docs.map((doc) =>
+        mapMongoDoc(doc as ContentDocument & { _id: mongoose.Types.ObjectId }),
+      );
+    },
+
+    async listByStatus(status, limit = 50) {
+      const safeLimit = Math.min(Math.max(1, limit), 100);
+      const docs = await ContentModel.find({ status })
+        .sort({ updatedAt: 1, _id: 1 })
+        .limit(safeLimit)
         .lean();
 
       return docs.map((doc) =>

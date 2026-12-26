@@ -17,6 +17,10 @@ import {
   createDiscoveryRouter,
   type DiscoveryStore,
 } from "./modules/discovery/routes.js";
+import {
+  createModerationRouter,
+  type AuditLogStore,
+} from "./modules/moderation/routes.js";
 import type { ContentStore } from "./modules/posts/repository.js";
 import { createPostsRouter } from "./modules/posts/routes.js";
 import { createTopicsRouter } from "./modules/topics/routes.js";
@@ -31,6 +35,7 @@ export interface AppOptions {
   topicStore?: TopicStore;
   discoveryStore?: DiscoveryStore;
   contentStore?: ContentStore;
+  auditLogStore?: AuditLogStore;
   isDbReady?: () => boolean;
   authRateLimitMax?: number;
   apiRateLimitMax?: number;
@@ -90,6 +95,17 @@ export function createApp(options: AppOptions): Express {
 
   if (options.contentStore) {
     app.use("/api/v1", createPostsRouter(options.contentStore, options.auth));
+  }
+
+  if (options.contentStore && options.auditLogStore && options.auth) {
+    app.use(
+      "/api/v1",
+      createModerationRouter(
+        options.contentStore,
+        options.auditLogStore,
+        options.auth,
+      ),
+    );
   }
 
   app.use(notFoundHandler);

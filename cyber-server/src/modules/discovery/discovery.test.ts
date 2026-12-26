@@ -218,6 +218,9 @@ describe("Module 4.2 — Discovery, Injection Defense & Index Plan", () => {
       async listByAuthor() {
         return [];
       },
+      async listByStatus() {
+        return [];
+      },
       async updateById() {
         return null;
       },
