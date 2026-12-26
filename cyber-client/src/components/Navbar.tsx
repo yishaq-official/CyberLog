@@ -60,12 +60,13 @@ export function Navbar({ onOpenSearch }: NavbarProps) {
 
           {user ? (
             <div className="nav-user-group">
-              <span
+              <Link
+                to="/dashboard"
                 className="nav-user-chip"
                 title={
                   user.emailVerified
-                    ? `${user.email} (Verified)`
-                    : `${user.email} (Verify email to publish)`
+                    ? `${user.email} (Verified) — Open Dashboard`
+                    : `${user.email} (Verify email to publish) — Open Dashboard`
                 }
               >
                 <span className="nav-user-avatar" aria-hidden="true">
@@ -75,7 +76,7 @@ export function Navbar({ onOpenSearch }: NavbarProps) {
                 {!user.emailVerified && (
                   <span className="nav-unverified-dot" aria-label="Email not verified" />
                 )}
-              </span>
+              </Link>
 
               <button
                 type="button"
@@ -125,17 +126,26 @@ export function Navbar({ onOpenSearch }: NavbarProps) {
           ))}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '10px' }}>
             {user ? (
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                onClick={() => {
-                  setMenuOpen(false)
-                  void signOut()
-                }}
-              >
-                <LogOutIcon size={14} />
-                <span>Sign Out ({user.name || user.email})</span>
-              </button>
+              <>
+                <Link
+                  to="/dashboard"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Dashboard
+                </Link>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => {
+                    setMenuOpen(false)
+                    void signOut()
+                  }}
+                >
+                  <LogOutIcon size={14} />
+                  <span>Sign Out ({user.name || user.email})</span>
+                </button>
+              </>
             ) : (
               <>
                 <Link

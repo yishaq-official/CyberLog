@@ -2066,3 +2066,225 @@ footer {
     display: none;
   }
 }
+
+/* ── Author Profile & Dashboard Subpages ────────────────────── */
+.subpage-shell {
+  position: relative;
+  min-height: 100svh;
+  background: var(--bg-void);
+}
+
+.subpage-main {
+  position: relative;
+  z-index: 1;
+  padding-top: 48px;
+  padding-bottom: 84px;
+}
+
+.subpage-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 96px 0;
+  color: var(--steel-silver);
+}
+
+.profile-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.subpage-card {
+  padding: 34px 32px;
+  background: rgba(11, 11, 16, 0.92);
+  border: 1px solid var(--line-medium);
+}
+
+@media (max-width: 640px) {
+  .subpage-card {
+    padding: 24px 20px;
+  }
+}
+
+.subpage-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: var(--steel-white);
+}
+
+.subpage-subtitle {
+  font-size: 0.92rem;
+  color: var(--steel-muted);
+  line-height: 1.6;
+}
+
+.profile-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.profile-hero-top {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.profile-avatar-lg {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--red-bright);
+  background: var(--red-tint);
+  border: 1px solid var(--red-border);
+  flex-shrink: 0;
+}
+
+.profile-identity {
+  flex: 1;
+  min-width: 200px;
+}
+
+.profile-handle-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 0.84rem;
+}
+
+.profile-joined {
+  color: var(--steel-dim);
+}
+
+.profile-bio {
+  font-size: 0.98rem;
+  line-height: 1.68;
+  color: var(--steel-silver);
+  max-width: 68ch;
+}
+
+.profile-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-subtle);
+}
+
+.profile-ext-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border: 1px solid var(--line-medium);
+  background: var(--bg-void);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--steel-silver);
+  transition: border-color 180ms, color 180ms, background-color 180ms;
+}
+
+.profile-ext-link:hover {
+  border-color: var(--red-border);
+  background: var(--red-tint);
+  color: var(--steel-white);
+}
+
+.profile-section-heading {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--steel-white);
+}
+
+.dashboard-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.verify-banner {
+  margin-top: 20px;
+  padding: 14px 18px;
+  border: 1px solid var(--red-border);
+  background: var(--red-tint);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.88rem;
+  color: var(--steel-silver);
+}
+
+.dashboard-form {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.dashboard-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dashboard-links-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 760px) {
+  .dashboard-form-grid,
+  .dashboard-links-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cyber-input-plain {
+  padding-left: 14px;
+}
+
+.cyber-textarea {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--bg-void);
+  border: 1px solid var(--line-medium);
+  color: var(--steel-white);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  resize: vertical;
+  transition: border-color 180ms var(--ease-cyber), box-shadow 180ms var(--ease-cyber);
+}
+
+.cyber-textarea:focus {
+  border-color: var(--red-core);
+  box-shadow: 0 0 0 3px rgba(255, 30, 56, 0.14);
+  outline: none;
+}
+
+.nav-user-chip:hover {
+  border-color: var(--red-border);
+}

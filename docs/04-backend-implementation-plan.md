@@ -22,7 +22,7 @@ Update `[ ]` → `[x]` as each step passes its verification check.
 
 - **Module 0 — Bootstrap (Auth Prerequisite):** `0.1 [x]` · `0.2 [x]`
 - **Module 1 — Auth & Identity (First Feature Module):** `1.1 [x]` · `1.2 [x]` · `1.3 [x]` · `1.4 [x]` · `1.5 [x]`
-- **Module 2 — Users & Author Profiles:** `2.1 [x]` · `2.2 [ ]`
+- **Module 2 — Users & Author Profiles:** `2.1 [x]` · `2.2 [x]`
 - **Module 3 — Content & Publishing:** `3.1 [ ]` · `3.2 [ ]` · `3.3 [ ]` · `3.4 [ ]` · `3.5 [ ]`
 - **Module 4 — Discovery & Advanced Filtering:** `4.1 [ ]` · `4.2 [ ]` · `4.3 [ ]`
 - **Module 5 — Moderation & Safety:** `5.1 [ ]` · `5.2 [ ]` · `5.3 [ ]`
