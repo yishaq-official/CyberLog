@@ -1,12 +1,14 @@
 import { useState, type FormEvent } from 'react'
+import { api, getApiErrorMessage } from '../lib/api'
 import { ArrowRightIcon, CheckIcon } from './Icons'
 
 export function SubscribeSection() {
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
-  const [submitted, setSubmitted] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [confirmation, setConfirmation] = useState('')
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     const trimmed = email.trim()
     const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)
@@ -17,7 +19,18 @@ export function SubscribeSection() {
     }
 
     setError('')
-    setSubmitted(true)
+    setLoading(true)
+    try {
+      const res = await api.post<{ subscribed: boolean; message: string }>(
+        '/api/v1/newsletter/subscribe',
+        { email: trimmed },
+      )
+      setConfirmation(res.data.message || 'Channel confirmed. Watch your inbox Sunday.')
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Unable to subscribe right now. Please try again.'))
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -35,13 +48,12 @@ export function SubscribeSection() {
             </p>
           </div>
 
-          <form className="subscribe-form" onSubmit={handleSubmit} noValidate>
-            {submitted ? (
+          <form className="subscribe-form" onSubmit={(e) => void handleSubmit(e)} noValidate>
+            {confirmation ? (
               <div className="subscribe-feedback" role="status">
                 <CheckIcon size={16} className="text-red" />
                 <span>
-                  Channel confirmed for <strong>{email.trim()}</strong>. Watch your
-                  inbox Sunday.
+                  {confirmation} (<strong>{email.trim()}</strong>)
                 </span>
               </div>
             ) : (
@@ -62,9 +74,9 @@ export function SubscribeSection() {
                     }}
                     autoComplete="email"
                   />
-                  <button type="submit" className="btn btn-primary">
-                    <span>Join Brief</span>
-                    <ArrowRightIcon size={15} />
+                  <button type="submit" className="btn btn-primary" disabled={loading}>
+                    <span>{loading ? 'Joining...' : 'Join Brief'}</span>
+                    {!loading && <ArrowRightIcon size={15} />}
                   </button>
                 </div>
                 {error && (

@@ -28,6 +28,10 @@ import {
   type AuditLogStore,
   type ReportStore,
 } from "./modules/moderation/routes.js";
+import {
+  createNewsletterRouter,
+  type NewsletterStore,
+} from "./modules/newsletter/routes.js";
 import type { ContentStore } from "./modules/posts/repository.js";
 import { createPostsRouter } from "./modules/posts/routes.js";
 import { createTopicsRouter } from "./modules/topics/routes.js";
@@ -47,6 +51,7 @@ export interface AppOptions {
   bookmarkStore?: BookmarkStore;
   reactionStore?: ReactionStore;
   commentStore?: CommentStore;
+  newsletterStore?: NewsletterStore;
   isDbReady?: () => boolean;
   authRateLimitMax?: number;
   apiRateLimitMax?: number;
@@ -131,6 +136,10 @@ export function createApp(options: AppOptions): Express {
         options.commentStore,
       ),
     );
+  }
+
+  if (options.newsletterStore) {
+    app.use("/api/v1", createNewsletterRouter(options.newsletterStore));
   }
 
   app.use(notFoundHandler);

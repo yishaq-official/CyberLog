@@ -14,6 +14,7 @@ import {
   createMongoAuditLogStore,
   createMongoReportStore,
 } from "./modules/moderation/routes.js";
+import { createMongoNewsletterStore } from "./modules/newsletter/routes.js";
 import { createMongoContentStore } from "./modules/posts/repository.js";
 import { createMongoTopicStore } from "./modules/topics/routes.js";
 import {
@@ -36,6 +37,7 @@ async function start(): Promise<void> {
   const bookmarkStore = createMongoBookmarkStore();
   const reactionStore = createMongoReactionStore();
   const commentStore = createMongoCommentStore();
+  const newsletterStore = createMongoNewsletterStore();
   const mailer = createConsoleMailer(env.NODE_ENV);
 
   const auth = createAuth({
@@ -61,6 +63,7 @@ async function start(): Promise<void> {
     bookmarkStore,
     reactionStore,
     commentStore,
+    newsletterStore,
   });
 
   const server = app.listen(env.PORT, () => {
