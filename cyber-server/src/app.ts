@@ -1,6 +1,12 @@
+import { toNodeHandler } from "better-auth/node";
 import express, { type Express } from "express";
+import type { Auth } from "./config/auth.js";
 import { isDatabaseReady } from "./config/db.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
+import {
+  createApiRateLimiter,
+  createAuthRateLimiter,
+} from "./middleware/rateLimit.js";
 import {
   createCorsMiddleware,
   requestIdMiddleware,
@@ -9,7 +15,10 @@ import {
 
 export interface AppOptions {
   clientOrigin: string;
+  auth?: Auth;
   isDbReady?: () => boolean;
+  authRateLimitMax?: number;
+  apiRateLimitMax?: number;
 }
 
 export function createApp(options: AppOptions): Express {
@@ -22,10 +31,18 @@ export function createApp(options: AppOptions): Express {
   app.use(securityHeaders);
   app.use(createCorsMiddleware(options.clientOrigin));
 
-  // Step 1.2 mounts Better Auth here using app.all("/api/auth/{*splat}", ...)
-  // BEFORE express.json() so raw request bodies remain intact.
+  // Better Auth MUST be mounted BEFORE express.json() so it reads the raw body.
+  // Express 5 requires `{*splat}` wildcard syntax instead of bare `*`.
+  if (options.auth) {
+    app.all(
+      "/api/auth/{*splat}",
+      createAuthRateLimiter(options.authRateLimitMax),
+      toNodeHandler(options.auth),
+    );
+  }
 
   app.use(express.json({ limit: "1mb" }));
+  app.use("/api/v1", createApiRateLimiter(options.apiRateLimitMax));
 
   app.get("/api/v1/health", (_req, res) => {
     const dbReady = checkDbReady();

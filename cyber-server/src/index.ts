@@ -1,11 +1,33 @@
+import mongoose from "mongoose";
 import { createApp } from "./app.js";
+import { createAuth } from "./config/auth.js";
 import { connectDatabase, disconnectDatabase } from "./config/db.js";
 import { env } from "./config/env.js";
+import { createConsoleMailer } from "./config/mailer.js";
 
 async function start(): Promise<void> {
   await connectDatabase(env.MONGODB_URI);
 
-  const app = createApp({ clientOrigin: env.CLIENT_ORIGIN });
+  const client = mongoose.connection.getClient();
+  const db = client.db();
+  const mailer = createConsoleMailer(env.NODE_ENV);
+
+  const auth = createAuth({
+    db,
+    client,
+    secret: env.BETTER_AUTH_SECRET,
+    baseURL: env.BETTER_AUTH_URL,
+    clientOrigin: env.CLIENT_ORIGIN,
+    nodeEnv: env.NODE_ENV,
+    mailer,
+    useTransactions: env.NODE_ENV === "production",
+  });
+
+  const app = createApp({
+    clientOrigin: env.CLIENT_ORIGIN,
+    auth,
+  });
+
   const server = app.listen(env.PORT, () => {
     console.log(
       `[server] CyberLog API listening on port ${env.PORT} (${env.NODE_ENV})`,
