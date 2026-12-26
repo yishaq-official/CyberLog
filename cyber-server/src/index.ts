@@ -4,6 +4,7 @@ import { createAuth } from "./config/auth.js";
 import { connectDatabase, disconnectDatabase } from "./config/db.js";
 import { env } from "./config/env.js";
 import { createConsoleMailer } from "./config/mailer.js";
+import { createMongoTopicStore } from "./modules/topics/routes.js";
 import {
   createMongoProfileStore,
   ensureProfileIndexes,
@@ -16,6 +17,7 @@ async function start(): Promise<void> {
   const db = client.db();
   await ensureProfileIndexes(db);
   const profileStore = createMongoProfileStore(db);
+  const topicStore = createMongoTopicStore();
   const mailer = createConsoleMailer(env.NODE_ENV);
 
   const auth = createAuth({
@@ -33,6 +35,7 @@ async function start(): Promise<void> {
     clientOrigin: env.CLIENT_ORIGIN,
     auth,
     profileStore,
+    topicStore,
   });
 
   const server = app.listen(env.PORT, () => {
