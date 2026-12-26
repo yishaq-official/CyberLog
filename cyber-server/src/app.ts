@@ -12,6 +12,7 @@ import {
   requestIdMiddleware,
   securityHeaders,
 } from "./middleware/security.js";
+import { createAuthRouter } from "./modules/auth/routes.js";
 
 export interface AppOptions {
   clientOrigin: string;
@@ -55,6 +56,10 @@ export function createApp(options: AppOptions): Express {
       requestId: typeof requestId === "string" ? requestId : "unknown",
     });
   });
+
+  if (options.auth) {
+    app.use("/api/v1/auth", createAuthRouter(options.auth));
+  }
 
   app.use(notFoundHandler);
   app.use(errorHandler);
