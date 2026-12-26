@@ -1,10 +1,34 @@
-import express from "express";
-import cors from "cors";
+import { createApp } from "./app.js";
+import { connectDatabase, disconnectDatabase } from "./config/db.js";
+import { env } from "./config/env.js";
 
-const app = express();
-app.use(cors());
-app.use(express.json());
+async function start(): Promise<void> {
+  await connectDatabase(env.MONGODB_URI);
 
-app.listen(3000, () => {
-  console.log("Server is running on port 3000");
+  const app = createApp({ clientOrigin: env.CLIENT_ORIGIN });
+  const server = app.listen(env.PORT, () => {
+    console.log(
+      `[server] CyberLog API listening on port ${env.PORT} (${env.NODE_ENV})`,
+    );
+  });
+
+  const shutdown = (signal: string): void => {
+    console.log(`[server] received ${signal}, shutting down...`);
+    server.close(async (err) => {
+      if (err) {
+        console.error("[server] error closing HTTP server:", err);
+        process.exit(1);
+      }
+      await disconnectDatabase();
+      process.exit(0);
+    });
+  };
+
+  process.on("SIGINT", () => shutdown("SIGINT"));
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+}
+
+start().catch((err: unknown) => {
+  console.error("[server] failed to start:", err);
+  process.exit(1);
 });
